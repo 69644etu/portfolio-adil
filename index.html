@@ -376,6 +376,22 @@ dl{padding-top:14px;border-top:2px dashed var(--muted)}
   function loop(now){if(current==='accueil')drawMini(now);requestAnimationFrame(loop);}
   document.getElementById('miniBtn').addEventListener('click',function(){pi=(pi+1)%PAIRS.length;t0=performance.now();if(reduce)drawMini(0);});
 
+  /* Cours : compte les projets et place en premier ceux qui en ont le plus.
+     À égalité, l’ordre écrit dans la page est gardé. */
+  function trierCours(){
+    var listes=document.querySelectorAll('.fiches');
+    for(var i=0;i<listes.length;i++){
+      var cours=[].slice.call(listes[i].children).filter(function(e){return e.classList.contains('cours');});
+      cours.map(function(c,rang){
+        var n=c.querySelectorAll('.fiche').length;
+        c.querySelector('.nb').textContent=n===0?'Aucun projet':n+(n>1?' projets':' projet');
+        return {c:c,n:n,rang:rang};
+      }).sort(function(a,b){return b.n-a.n||a.rang-b.rang;})
+        .forEach(function(x){listes[i].appendChild(x.c);});
+    }
+  }
+  trierCours();
+
   /* Navigation entre les pages */
   function show(key){
     if(KEYS.indexOf(key)<0)key='accueil';
